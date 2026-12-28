@@ -12,6 +12,14 @@
 
 **macOS 13+** · Swift 6 · SwiftUI and AppKit · [MIT](LICENSE) · [中文说明](README.zh-CN.md)
 
+## Quick start
+
+**[Download Flotte 1.3.0 for Mac](https://github.com/hoffmann371117-arch/flotte-macos/releases/download/v1.3.0/Flotte-1.3.0-universal.dmg)** · DMG · 2.8 MB · Apple Silicon and Intel · [Release notes and SHA-256](https://github.com/hoffmann371117-arch/flotte-macos/releases/tag/v1.3.0)
+
+Open the DMG, drag **Flotte** to **Applications**, then eject the disk image. Launch Flotte from Applications. If you're updating, quit Flotte first.
+
+This build is ad hoc signed and has no Apple Developer ID signature or notarization. If macOS blocks the first launch, review [Apple’s guidance](https://support.apple.com/en-us/102445) and proceed only if you trust the source.
+
 **English and Simplified Chinese.** Flotte follows your Mac’s preferred languages by default. In **Settings → Language**, choose **System**, **简体中文** or **English**. Changes take effect immediately, even during a session, and are remembered after you quit.
 
 ## How it works
@@ -23,7 +31,7 @@
 
 Daily totals and session settings stay on your Mac. The app has no third-party Swift package dependencies.
 
-## Quick start
+## Build from source
 
 Use a Mac with macOS 13 or later and a Swift 6 or newer toolchain. Run `swift --version` to check your setup.
 

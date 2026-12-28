@@ -5,6 +5,14 @@ Flotte 是一款原生 macOS 专注浮动胶囊。写下眼前的一件事，切
 
 ## 快速开始
 
+**[下载 Flotte 1.3.0 安装包](https://github.com/hoffmann371117-arch/flotte-macos/releases/download/v1.3.0/Flotte-1.3.0-universal.dmg)** · DMG · 2.8 MB · [版本说明和 SHA-256 校验值](https://github.com/hoffmann371117-arch/flotte-macos/releases/tag/v1.3.0)
+
+适用于 macOS 13 及以上版本的 Apple 芯片和 Intel Mac。打开 DMG，将 **Flotte** 拖入「应用程序」文件夹，推出磁盘映像，再从「应用程序」打开 Flotte。更新前请先退出正在运行的 Flotte。
+
+此版本使用本地临时签名，未经 Apple Developer ID 签名和 Apple 公证。若 macOS 阻止首次打开，请先阅读 [Apple 官方说明](https://support.apple.com/zh-cn/102445)，仅在确认信任来源后继续。
+
+### 从源码构建
+
 ```bash
 # 1. 运行全量单元、集成与端到端测试（35 项）
 ./scripts/run_tests.sh
