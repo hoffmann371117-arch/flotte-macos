@@ -1,0 +1,70 @@
+<p align="center"><img src="src/resources/app_icon_1024.png" width="94" alt="Flotte watercolor droplet"></p>
+
+# Flotte
+
+**A floating focus capsule for Mac.** Write down one thing you want to do. Flotte keeps it in sight when you switch windows. If your mind wanders, a gentle chime can bring you back.
+
+<p align="center">
+  <img src="docs/images/live_ab_stage1_dawn.png" width="31%" alt="Blue and lavender capsule, 24 minutes left">
+  <img src="docs/images/live_ab_stage2_pond.png" width="31%" alt="Green and pink capsule, 12 minutes left">
+  <img src="docs/images/live_ab_stage3_glow.png" width="31%" alt="Gold and peach capsule, 3 minutes left">
+</p>
+
+**macOS 13+** · Swift 6 · SwiftUI and AppKit · [MIT](LICENSE) · [中文说明](README.zh-CN.md)
+
+The app currently uses Simplified Chinese. You can type your task in English. The English launch film uses translated labels.
+
+## How it works
+
+1. **Name the task.** In the main window, type something short, like *Finish my poem*, and press play.
+2. **Keep it in sight.** Collapse the window into a floating capsule. Its watercolor washes change as you work. Hover for precise time and controls.
+3. **Choose your reminders.** In Settings (节律), set a chime interval or mute it. When time runs out, Flotte keeps counting until you decide to take a break.
+4. **Clear the desktop.** Click the droplet in the Mac menu bar to see the task and progress, pause the session, or hide the capsule.
+
+Daily totals and session settings stay on your Mac. The app has no third-party Swift package dependencies.
+
+## Quick start
+
+Use a Mac with macOS 13 or later and a Swift 6 or newer toolchain. Run `swift --version` to check your setup.
+
+```sh
+git clone https://github.com/hoffmann371117-arch/flotte-macos.git
+cd flotte-macos
+./scripts/run_tests.sh
+swift build -c release --product Flotte
+```
+
+### Install and launch
+
+The install script puts the app in `/Applications` if writable, or `~/Applications` otherwise. It **replaces any existing Flotte.app and removes the legacy GivernyFocus.app** in that directory. To compile without installing, stop after the build command above.
+
+```sh
+./scripts/build_app.sh
+open ./dist/Flotte.app
+```
+
+The script signs the local build ad hoc. Its bundle identifier is `io.github.hoffmann371117-arch.flotte`. Allow notifications if you want system alerts.
+
+## Configuration
+
+Open 节律 for session lengths and reminders. For launch defaults, see [.env.example](.env.example) and the [configuration guide](docs/CONFIGURATION.md). The capsule shows up to 14 characters of the task.
+
+## Project layout
+
+- `src/ui` and `src/resources` contain the three views, icon and watercolor artwork.
+- `src/app` assembles the app and exports the capsule previews above.
+- `src/core`, `src/services`, `src/types` and `src/utils` implement sessions, reminders and daily records.
+- `src/adapters` handles the clock, local storage, notifications and synthesized sounds.
+- `scripts`, `tests` and `docs` contain build scripts, tests and technical notes.
+
+## Tests
+
+Run `./scripts/run_tests.sh` for the 30 unit, integration and end-to-end tests. See [test coverage](docs/TESTING.md) and [build notes](docs/SETUP.md).
+
+## Changelog
+
+See the [changelog](CHANGELOG.md).
+
+## License
+
+[MIT](LICENSE) © 2026 hoffmann371117-arch
