@@ -9,7 +9,11 @@ public final class SystemNotificationAdapter: NSObject, ServicePorts.Notificatio
     private let logger: ServicePorts.LoggerPort
     private let isBundledApplication: Bool
 
-    public init(logger: ServicePorts.LoggerPort) {
+    private let languages: ServicePorts.LanguagePort
+
+    /// Resolve the language when the reminder fires, before notification authorization callbacks.
+    public init(logger: ServicePorts.LoggerPort, languages: ServicePorts.LanguagePort) {
+        self.languages = languages
         self.logger = logger
         let mainURL = Bundle.main.bundleURL
         self.isBundledApplication = Bundle.main.bundleIdentifier != nil && mainURL.pathExtension == "app"
@@ -31,6 +35,7 @@ public final class SystemNotificationAdapter: NSObject, ServicePorts.Notificatio
             ))
             return
         }
+        let message = event.localized(in: languages.language)
         UNUserNotificationCenter.current().getNotificationSettings { [weak self] settings in
             guard let self = self else { return }
             if settings.authorizationStatus == .notDetermined {
@@ -38,11 +43,11 @@ public final class SystemNotificationAdapter: NSObject, ServicePorts.Notificatio
                     options: [.alert, .badge, .sound]
                 ) { [weak self] granted, _ in
                     if granted {
-                        self?.enqueueNotificationRequest(for: event)
+                        self?.enqueueNotificationRequest(kind: event.kind, message: message)
                     }
                 }
             } else {
-                self.enqueueNotificationRequest(for: event)
+                self.enqueueNotificationRequest(kind: event.kind, message: message)
             }
         }
     }
@@ -55,12 +60,12 @@ public final class SystemNotificationAdapter: NSObject, ServicePorts.Notificatio
         completionHandler([.banner, .list])
     }
 
-    private func enqueueNotificationRequest(for event: ReminderEvent) {
+    private func enqueueNotificationRequest(kind: ReminderEvent.Kind, message: (title: String, body: String)) {
         let content = UNMutableNotificationContent()
-        content.title = event.title
-        content.body = event.body
+        content.title = message.title
+        content.body = message.body
         let request = UNNotificationRequest(
-            identifier: "flotte.\(event.kind.rawValue).\(UUID().uuidString)",
+            identifier: "flotte.\(kind.rawValue).\(UUID().uuidString)",
             content: content,
             trigger: nil
         )

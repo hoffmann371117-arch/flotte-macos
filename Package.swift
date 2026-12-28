@@ -83,6 +83,7 @@ let package = Package(
                 "FlotteUtils",
                 "FlotteServices",
                 "FlotteAdapters",
+                "FlotteUI",
                 "ServicesTestsModule",
                 "TestHarnessModule"
             ],

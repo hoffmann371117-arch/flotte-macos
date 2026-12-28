@@ -12,7 +12,7 @@ swift --version
 
 ## 二、 常用命令
 
-1. **运行全量自动化测试套件（30 项）**：
+1. **运行全量自动化测试套件（35 项）**：
    ```bash
    ./scripts/run_tests.sh
    ```
@@ -24,7 +24,7 @@ swift --version
    ```bash
    open /Applications/Flotte.app
    ```
-   *(首次启动点击「允许通知」后，可在主界面「节律 → 发送测试提醒」当场验证右上角系统通知与图标。)*
+   *(首次启动点击「允许通知」后，可在主界面「节律 → 测试提醒」当场验证右上角系统通知与图标。)*
 4. **导出实时像素渲染快照**：
    ```bash
    /Applications/Flotte.app/Contents/MacOS/Flotte --export-ui-previews ./dist/previews

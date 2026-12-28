@@ -3,7 +3,8 @@ import SwiftUI
 
 public struct MainFocusView: View {
     @ObservedObject private var viewModel: FocusViewModel
-    @State private var draftConfig: SessionConfiguration = SessionConfiguration()
+    @FocusState private var editingIntent: Bool
+    private var language: AppLanguage { viewModel.language }
 
     public init(viewModel: FocusViewModel) {
         self.viewModel = viewModel
@@ -32,19 +33,12 @@ public struct MainFocusView: View {
             }
 
             if let banner = viewModel.activeBanner {
-                ReminderToastBannerView(banner: banner) { viewModel.dismissBanner() }
+                ReminderToastBannerView(banner: banner, language: language) { viewModel.dismissBanner() }
             }
         }
         .frame(width: MonetThemePalette.MAIN_WINDOW_WIDTH, height: MonetThemePalette.MAIN_WINDOW_HEIGHT)
         .sheet(isPresented: $viewModel.isSettingsPresented) {
-            ReminderSettingsSheetView(
-                configuration: $draftConfig,
-                callbacks: .init(
-                    onApply: { viewModel.applyUpdatedConfiguration($0) },
-                    onTestReminder: { viewModel.sendVerificationReminder() },
-                    onClose: { viewModel.isSettingsPresented = false }
-                )
-            )
+            ReminderSettingsSheetView(viewModel: viewModel)
         }
     }
 
@@ -67,7 +61,8 @@ public struct MainFocusView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help("收起至桌面水彩书签浮窗")
+            .help(language.collapse)
+            .accessibilityLabel(language.collapse)
         }
     }
 
@@ -96,14 +91,16 @@ public struct MainFocusView: View {
     }
 
     private var intentEditorRow: some View {
-        TextField(
-            "写下此刻的一件事（可选）",
-            text: Binding(get: { viewModel.snapshot.intentText }, set: { viewModel.updateIntent($0) })
-        )
-        .textFieldStyle(.plain)
-        .multilineTextAlignment(.center)
-        .font(.system(size: 12.5, weight: .light, design: .serif))
-        .foregroundColor(MonetThemePalette.INK_SECONDARY)
+        TextField(language.placeholder, text: $viewModel.intentDraft)
+            .focused($editingIntent)
+            .onChange(of: editingIntent) { focused in
+                if !focused { viewModel.endIntentEditing() }
+            }
+            .onSubmit { viewModel.endIntentEditing() }
+            .textFieldStyle(.plain)
+            .multilineTextAlignment(.center)
+            .font(.system(size: 12.5, weight: .light, design: .serif))
+            .foregroundColor(MonetThemePalette.INK_SECONDARY)
     }
 
     private var transportActionRow: some View {
@@ -114,18 +111,19 @@ public struct MainFocusView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help(primaryTransportTooltip)
+            .help(language.primaryAction(for: viewModel.snapshot.phase))
+            .accessibilityLabel(language.primaryAction(for: viewModel.snapshot.phase))
 
             HStack {
                 if viewModel.snapshot.phase == .paused || viewModel.snapshot.phase == .overtime {
-                    Button("重置") { viewModel.resetSession() }
+                    Button(language.reset) { viewModel.resetSession() }
                         .buttonStyle(.plain)
                         .font(.system(size: 11.5, weight: .light))
                         .foregroundColor(MonetThemePalette.INK_MUTED)
                 }
                 Spacer()
                 if viewModel.snapshot.phase == .focusing || viewModel.snapshot.phase == .overtime {
-                    Button("收尾休息") { viewModel.finishFlowToBreak() }
+                    Button(language.finish) { viewModel.finishFlowToBreak() }
                         .buttonStyle(.plain)
                         .font(.system(size: 11.5, weight: .light))
                         .foregroundColor(MonetThemePalette.INK_SECONDARY)
@@ -141,8 +139,7 @@ public struct MainFocusView: View {
             Text("/").font(.system(size: 11)).foregroundColor(MonetThemePalette.INK_MUTED)
             presetTextButton(title: "45m", focus: 45, shortBreak: 10)
             Text("·").font(.system(size: 11)).foregroundColor(MonetThemePalette.INK_MUTED)
-            Button("节律") {
-                draftConfig = viewModel.configuration
+            Button(language.settings) {
                 viewModel.isSettingsPresented = true
             }
             .buttonStyle(.plain)
@@ -170,15 +167,6 @@ public struct MainFocusView: View {
         case .focusing: return .pause
         case .overtime: return .checkFinish
         case .idle, .paused, .shortBreak, .longBreak, .breakEnded: return .play
-        }
-    }
-
-    private var primaryTransportTooltip: String {
-        switch viewModel.snapshot.phase {
-        case .focusing: return "暂停专注"
-        case .overtime: return "收尾并进入休息"
-        case .paused: return "继续专注"
-        case .idle, .breakEnded, .shortBreak, .longBreak: return "开启专注"
         }
     }
 }

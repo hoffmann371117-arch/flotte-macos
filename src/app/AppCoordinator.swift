@@ -24,6 +24,7 @@ public final class AppCoordinator: NSObject, NSApplicationDelegate, NSWindowDele
         let legacyDir = JsonFileStorageAdapter.defaultStorageDirectory(
             folderName: AppConstants.LEGACY_STORAGE_FOLDER_NAME
         )
+        let languages = LanguagePreferenceStore()
         let service = FocusSessionService(
             system: .init(
                 clock: SystemClockAdapter(),
@@ -35,17 +36,21 @@ public final class AppCoordinator: NSObject, NSApplicationDelegate, NSWindowDele
                 logger: logger
             ),
             alerts: .init(
-                notifications: SystemNotificationAdapter(logger: logger),
+                notifications: SystemNotificationAdapter(logger: logger, languages: languages),
                 sound: AcousticSoundAdapter(logger: logger)
             ),
             initialConfiguration: runtimeConfig.defaultConfiguration
         )
         _ = service.bootstrapFromStorage()
 
-        let vm = FocusViewModel(service: service)
+        let vm = FocusViewModel(service: service, languages: languages)
         self.sessionService = service
         self.viewModel = vm
 
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(refreshLanguage(_:)),
+            name: NSLocale.currentLocaleDidChangeNotification, object: nil
+        )
         setupMainWindow(with: vm)
         setupAuxiliarySurfaces(with: vm)
         wireWindowCallbacks(for: vm)
@@ -56,6 +61,14 @@ public final class AppCoordinator: NSObject, NSApplicationDelegate, NSWindowDele
             NSApp.applicationIconImage = iconImage
         }
         NSApp.activate(ignoringOtherApps: true)
+    }
+
+    @objc private func refreshLanguage(_ notification: Notification) {
+        viewModel?.refreshLanguage()
+    }
+
+    public func applicationDidBecomeActive(_ notification: Notification) {
+        refreshLanguage(notification)
     }
 
     public func windowShouldClose(_ sender: NSWindow) -> Bool {

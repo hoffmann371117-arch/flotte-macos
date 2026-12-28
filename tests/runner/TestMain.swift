@@ -7,7 +7,7 @@ import UtilsTestsModule
 
 @main
 struct TestMain {
-    static func main() {
+    @MainActor static func main() {
         let harness = TestHarness()
         print("====================================================")
         print(" Flotte Test Suite (Unit + Integration + E2E)       ")
@@ -21,6 +21,7 @@ struct TestMain {
         DailyProgressTrackerTests.runAll(harness)
         FocusSessionServiceTests.runAll(harness)
         FocusWorkflowE2ETests.runAll(harness)
+        LanguageWorkflowTests.runAll(harness)
 
         print("----------------------------------------------------")
         if harness.failedMessages.isEmpty {

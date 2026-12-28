@@ -6,7 +6,7 @@ Flotte 是一款原生 macOS 专注浮动胶囊。写下眼前的一件事，切
 ## 快速开始
 
 ```bash
-# 1. 运行全量单元、集成与端到端测试（30 项）
+# 1. 运行全量单元、集成与端到端测试（35 项）
 ./scripts/run_tests.sh
 
 # 2. 编译并安装原生应用包（安装会替换目标目录中的 Flotte.app，移除旧版 GivernyFocus.app）
@@ -17,6 +17,7 @@ open ./dist/Flotte.app
 ```
 
 ## 功能列表
+- **中英双语**　主窗口底部点「节律 / Settings」，在「语言 / Language」选择「跟随系统 / System」「简体中文」或「English」。切换立即生效并自动保存，不影响当前计时、任务和统计。跟随系统时按 macOS 偏好顺序选择支持的语言，中文统一使用简体，均不匹配时使用英文。
 - **单调时钟防漂移计时**：基于系统单调时钟时间戳差值（`systemUptime`）推导进度，休眠唤醒或高负载下零累积漂移，内置 `25m / 5m`、`45m / 10m` 节律与 `1..180m` 自定义时长及 4 轮长休循环。
 - **心流顺延保护（`F1` Overtime）**：专注满额时温和提示但不强行掐断心流，自动转入 `+MM:SS` 正向顺延计时，手动点击「收尾休息」后将额定专注与顺延时长一并计入今日统计。
 - **原版 B 主界面（展开态）**：温暖亚麻水彩纸大片留白、莫奈水彩天光晕染块面、纤细水平基准线衬线计时排印、无边框专注意图输入与轻量今日统计。
@@ -48,7 +49,7 @@ scripts/        # 自动化测试与 .app 单源安装脚本
 ```
 
 ## 测试
-执行 `./scripts/run_tests.sh`（或 `swift run FlotteTestRunner`）运行全部 30 个单元、集成与端到端测试用例。测试详情见 [docs/TESTING.md](docs/TESTING.md)。
+执行 `./scripts/run_tests.sh`（或 `swift run FlotteTestRunner`）运行全部 35 个单元、集成与端到端测试用例。测试详情见 [docs/TESTING.md](docs/TESTING.md)。
 
 ## 变更日志
 详见 [CHANGELOG.md](CHANGELOG.md)。

@@ -25,26 +25,31 @@ public final class FocusViewModel: ObservableObject {
         }
     }
 
+    @Published private var pendingIntent: String?
     @Published public private(set) var snapshot: TimerStateSnapshot
     @Published public private(set) var capsuleStage: CapsulePaletteStage
     @Published public private(set) var configuration: SessionConfiguration
     @Published public private(set) var dailyRecord: DailyFocusRecord
     @Published public private(set) var activeBanner: ReminderEvent?
-    @Published public private(set) var userFacingError: String?
+    @Published public private(set) var language: AppLanguage
+    private let languages: ServicePorts.LanguagePort
+    public var userFacingError: String? { service.lastDomainError.map(language.errorMessage) }
     @Published public var isMiniWindowVisible: Bool = true
     @Published public var isSettingsPresented: Bool = false
 
     private let service: FocusSessionService
     public var windowCallbacks = WindowCallbacks()
 
-    public init(service: FocusSessionService) {
+    /// One language source is shared across the three views and the notification adapter.
+    public init(service: FocusSessionService, languages: ServicePorts.LanguagePort) {
+        self.languages = languages
+        self.language = languages.language
         self.service = service
         self.snapshot = service.snapshot
         self.capsuleStage = service.currentCapsuleStage
         self.configuration = service.configuration
         self.dailyRecord = service.dailyRecord
         self.activeBanner = service.latestReminderBanner
-        self.userFacingError = service.lastDomainError?.message
 
         service.onStateChanged = { [weak self] in
             Task { @MainActor [weak self] in
@@ -59,7 +64,19 @@ public final class FocusViewModel: ObservableObject {
         configuration = service.configuration
         dailyRecord = service.dailyRecord
         activeBanner = service.latestReminderBanner
-        userFacingError = service.lastDomainError?.message
+    }
+
+    public var languagePreference: LanguagePreference {
+        get { languages.preference }
+        set {
+            languages.preference = newValue
+            language = languages.language
+        }
+    }
+
+    public func refreshLanguage() {
+        let current = languages.language
+        if current != language { language = current }
     }
 
     public var primaryClockText: String {
@@ -70,17 +87,11 @@ public final class FocusViewModel: ObservableObject {
     }
 
     public var miniRestingTimeText: String {
-        if snapshot.phase == .overtime {
-            return primaryClockText
-        }
-        if !configuration.isMiniSilentMinuteMode {
+        if snapshot.phase == .overtime || !configuration.isMiniSilentMinuteMode {
             return primaryClockText
         }
         let silent = TimeFormatter.formatSilentMinutes(remainingSeconds: snapshot.remainingSeconds)
-        if snapshot.phase.isBreakPhase {
-            return "休 \(silent)"
-        }
-        return silent
+        return snapshot.phase.isBreakPhase ? language.breakTime(silent) : silent
     }
 
     public var menuBarTitleText: String {
@@ -100,17 +111,7 @@ public final class FocusViewModel: ObservableObject {
         return "\(dailyRecord.completedSessions) · \(formattedTime)"
     }
 
-    public var phaseStatusLabel: String {
-        switch snapshot.phase {
-        case .idle: return ""
-        case .focusing: return ""
-        case .paused: return "已暂停"
-        case .overtime: return "心流顺延中"
-        case .shortBreak: return "短休舒展"
-        case .longBreak: return "长休远眺"
-        case .breakEnded: return "休息已满，随时启程"
-        }
-    }
+    public var phaseStatusLabel: String { language.status(for: snapshot.phase) }
 
     public func togglePrimaryTransport() {
         switch snapshot.phase {
@@ -139,10 +140,18 @@ public final class FocusViewModel: ObservableObject {
         syncFromService()
     }
 
-    public func updateIntent(_ text: String) {
-        service.updateIntentText(text)
-        syncFromService()
+    /// Preserve in-progress spaces in the editor while the service stores only the normalized task.
+    public var intentDraft: String {
+        get { pendingIntent ?? snapshot.intentText }
+        set {
+            let draft = String(newValue.prefix(AppConstants.MAX_INTENT_CHARACTER_COUNT))
+            pendingIntent = draft
+            service.updateIntentText(draft)
+            syncFromService()
+        }
     }
+
+    public func endIntentEditing() { pendingIntent = nil }
 
     public func applyUpdatedConfiguration(_ updated: SessionConfiguration) {
         service.applyConfiguration(updated)

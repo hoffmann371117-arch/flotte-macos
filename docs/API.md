@@ -48,3 +48,10 @@
 - `NotificationPort`：`deliverNotification(_ event: ReminderEvent)`
 - `SoundPort`：`playCue(_ cue: SoundCue)`
 - `LoggerPort`：`logEntry(_ event: LogEvent)`
+## 四、语言与输入
+
+- `LanguagePreference.resolve(_:)` 接收有序语言标识，返回 `AppLanguage`。通过 `ServicePorts.LanguagePort` 注入偏好和系统语言。生产实现为 `LanguagePreferenceStore(defaults:)`。
+- `FocusViewModel(service:languages:)` 和 `SystemNotificationAdapter(logger:languages:)` 共用同一语言来源。更改 `languagePreference` 立即保存并发布 `language`，`refreshLanguage()` 重新解析系统偏好。
+- `ReminderEvent.localized(in:)` 返回当前语言的标题和正文。`kind` 保留提醒分类与声音映射。应用内横幅可重新显示另一种语言，已投递的系统通知保持原文。
+- `ReminderSettingsSheetView(viewModel:)` 单独保存未提交的节律设置。语言选择当场生效。`ReminderToastBannerView(banner:language:onDismiss:)` 接收语义事件和语言。
+- `FocusViewModel.intentDraft` 供输入框双向绑定，`endIntentEditing()` 结束草稿并显示整理后的任务文本。

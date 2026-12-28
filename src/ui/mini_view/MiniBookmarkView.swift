@@ -3,6 +3,7 @@ import SwiftUI
 
 public struct MiniBookmarkView: View {
     @ObservedObject private var viewModel: FocusViewModel
+    private var language: AppLanguage { viewModel.language }
     @State private var isHovering: Bool = false
     public let forceExpandedPreview: Bool
 
@@ -42,22 +43,22 @@ public struct MiniBookmarkView: View {
             }
         }
         .contextMenu {
-            Button(viewModel.configuration.isMiniSilentMinuteMode
-                   ? "✓ 静默分钟模式（防焦虑 T1）"
-                   : "切换为静默分钟模式（T1）") {
+            Button(toggleTitle(language.minuteMode, enabled: viewModel.configuration.isMiniSilentMinuteMode)) {
                 viewModel.toggleMiniSilentMode()
             }
-            Button(viewModel.configuration.isMiniIntentVisible
-                   ? "✓ 显示专注意图（I2）"
-                   : "显示专注意图（I2）") {
+            Button(toggleTitle(language.showIntent, enabled: viewModel.configuration.isMiniIntentVisible)) {
                 viewModel.toggleMiniIntentVisibility()
             }
             Divider()
-            Button("展开主界面") { viewModel.expandMainWindow() }
-            Button("隐藏桌面浮窗（仅留菜单栏 M3）") {
+            Button(language.expand) { viewModel.expandMainWindow() }
+            Button(language.hideCapsule) {
                 viewModel.setMiniBookmarkVisible(false)
             }
         }
+    }
+
+    private func toggleTitle(_ title: String, enabled: Bool) -> String {
+        enabled ? "✓ " + title : title
     }
 
     private var dualCounterpointWatercolorLayer: some View {
@@ -138,7 +139,8 @@ public struct MiniBookmarkView: View {
                         EditorialHairlineIcon(symbol: .stopSquare, size: 12.5).padding(4)
                     }
                     .buttonStyle(.plain)
-                    .help("结束并回待命态")
+                    .help(language.reset)
+                    .accessibilityLabel(language.reset)
                 } else {
                     Button(action: { viewModel.togglePrimaryTransport() }) {
                         EditorialHairlineIcon(
@@ -148,20 +150,23 @@ public struct MiniBookmarkView: View {
                         .padding(4)
                     }
                     .buttonStyle(.plain)
-                    .help(viewModel.snapshot.phase == .focusing ? "暂停" : "开始/继续")
+                    .help(language.primaryAction(for: viewModel.snapshot.phase))
+                    .accessibilityLabel(language.primaryAction(for: viewModel.snapshot.phase))
                 }
 
                 Button(action: { viewModel.finishFlowToBreak() }) {
                     EditorialHairlineIcon(symbol: .checkFinish, size: 13).padding(4)
                 }
                 .buttonStyle(.plain)
-                .help("收尾并转入休息")
+                .help(language.finishHelp)
+                .accessibilityLabel(language.finishHelp)
 
                 Button(action: { viewModel.expandMainWindow() }) {
                     EditorialHairlineIcon(symbol: .expandWindow, size: 12.5).padding(4)
                 }
                 .buttonStyle(.plain)
-                .help("展开回主界面")
+                .help(language.expand)
+                .accessibilityLabel(language.expand)
             }
             .padding(.trailing, 16)
         }

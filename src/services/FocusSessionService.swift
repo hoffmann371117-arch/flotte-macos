@@ -173,13 +173,8 @@ public final class FocusSessionService {
     }
 
     public func triggerTestReminder() {
-        let testEvent = ReminderEvent(
-            kind: .mindfulChime,
-            title: "Flotte · 提醒已就绪",
-            body: "通知中心与温和器物音已连接，愿你此刻专注平和。"
-        )
         latestReminderBanner = ReminderDispatchHelper.deliverEvents(
-            [testEvent],
+            [.verification],
             isSoundMuted: configuration.isSoundMuted,
             alerts: alertDeps
         )

@@ -47,3 +47,7 @@
   "lastIntentText": "数学分析 · 第四章"
 }
 ```
+## 三、语言偏好与临时编辑状态
+
+语言偏好与上面的 JSON 分开存储。应用的 UserDefaults 键 `FlotteLanguagePreference` 写入 `en` 或 `zh-Hans`。缺失、未知值或选择跟随系统时按系统偏好解析。旧档无需迁移。切换语言不触发会话存档。
+`ReminderEvent` 保存提醒场景和触发时的任务文字，展示时生成本地化正文。`intentDraft` 只用于当前编辑，最多 36 个字符，持久化和小窗仍读取整理后的文本。

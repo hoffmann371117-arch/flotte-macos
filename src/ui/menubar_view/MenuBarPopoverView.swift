@@ -4,6 +4,8 @@ import SwiftUI
 public struct MenuBarPopoverView: View {
     @ObservedObject private var viewModel: FocusViewModel
 
+    private var language: AppLanguage { viewModel.language }
+
     public init(viewModel: FocusViewModel) {
         self.viewModel = viewModel
     }
@@ -37,6 +39,8 @@ public struct MenuBarPopoverView: View {
                         .padding(5)
                     }
                     .buttonStyle(.plain)
+                    .help(language.primaryAction(for: viewModel.snapshot.phase))
+                    .accessibilityLabel(language.primaryAction(for: viewModel.snapshot.phase))
 
                     if viewModel.snapshot.phase == .focusing || viewModel.snapshot.phase == .overtime {
                         Button(action: { viewModel.finishFlowToBreak() }) {
@@ -44,6 +48,8 @@ public struct MenuBarPopoverView: View {
                                 .padding(5)
                         }
                         .buttonStyle(.plain)
+                        .help(language.finishHelp)
+                        .accessibilityLabel(language.finishHelp)
                     }
 
                     Button(action: { viewModel.resetSession() }) {
@@ -51,20 +57,22 @@ public struct MenuBarPopoverView: View {
                             .padding(5)
                     }
                     .buttonStyle(.plain)
+                    .help(language.reset)
+                    .accessibilityLabel(language.reset)
                 }
             }
 
             Divider().overlay(MonetThemePalette.HAIRLINE_RULE.opacity(0.7))
 
-            HStack {
-                Button(viewModel.isMiniWindowVisible ? "浮窗: 开" : "浮窗: 关") {
+            HStack(spacing: 5) {
+                Button(language.capsuleToggle(viewModel.isMiniWindowVisible)) {
                     viewModel.setMiniBookmarkVisible(!viewModel.isMiniWindowVisible)
                 }
                 .buttonStyle(.plain)
 
                 Text("·").foregroundColor(MonetThemePalette.INK_MUTED)
 
-                Button("主窗口") {
+                Button(language.mainWindow) {
                     viewModel.expandMainWindow()
                 }
                 .buttonStyle(.plain)
@@ -77,11 +85,13 @@ public struct MenuBarPopoverView: View {
 
                 Text("·").foregroundColor(MonetThemePalette.INK_MUTED)
 
-                Button("退出") {
+                Button(language.quit) {
                     viewModel.quitApplication()
                 }
                 .buttonStyle(.plain)
             }
+            .lineLimit(1)
+            .minimumScaleFactor(0.88)
             .font(.system(size: 11, weight: .regular))
             .foregroundColor(MonetThemePalette.INK_SECONDARY)
         }

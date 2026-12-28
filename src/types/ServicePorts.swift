@@ -33,6 +33,11 @@ public enum ServicePorts {
         case gentleIdleNudge
     }
 
+    public protocol LanguagePort: AnyObject {
+        var preference: LanguagePreference { get set }
+        var preferredLanguages: [String] { get }
+    }
+
     public protocol LoggerPort: Sendable {
         func logEntry(_ event: LogEvent)
     }
@@ -54,4 +59,8 @@ public enum ServicePorts {
     public protocol SoundPort: Sendable {
         func playCue(_ cue: SoundCue)
     }
+}
+
+public extension ServicePorts.LanguagePort {
+    var language: AppLanguage { preference.resolve(preferredLanguages) }
 }

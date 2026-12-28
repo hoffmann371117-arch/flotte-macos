@@ -76,11 +76,12 @@ public enum SnapshotPreviewExporter {
             system: .init(clock: clock, storage: NoopStorage(), logger: logger),
             alerts: .init(notifications: NoopNotifier(), sound: NoopSound())
         )
-        service.updateIntentText("数学分析 · 第四章")
+        let languages = LanguagePreferenceStore()
+        service.updateIntentText(languages.language.text("数学分析 · 第四章", "Finish my poem"))
         service.startOrResumeFocus()
         clock.nowSeconds += elapsedSeconds
         service.processClockTick()
-        let vm = FocusViewModel(service: service)
+        let vm = FocusViewModel(service: service, languages: languages)
         vm.syncFromService()
         return vm
     }

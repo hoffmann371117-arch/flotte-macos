@@ -12,7 +12,7 @@
 
 **macOS 13+** · Swift 6 · SwiftUI and AppKit · [MIT](LICENSE) · [中文说明](README.zh-CN.md)
 
-The app currently uses Simplified Chinese. You can type your task in English. The English launch film uses translated labels.
+**English and Simplified Chinese.** Flotte follows your Mac’s preferred languages by default. In **Settings → Language**, choose **System**, **简体中文** or **English**. Changes take effect immediately, even during a session, and are remembered after you quit.
 
 ## How it works
 
@@ -47,7 +47,7 @@ The script signs the local build ad hoc. Its bundle identifier is `io.github.hof
 
 ## Configuration
 
-Open 节律 for session lengths and reminders. For launch defaults, see [.env.example](.env.example) and the [configuration guide](docs/CONFIGURATION.md). The capsule shows up to 14 characters of the task.
+Open **Settings** (节律) for session lengths, reminders and language. System mode uses the first Chinese or English entry in your preferred languages. All Chinese variants use Simplified Chinese. English is the fallback. For launch defaults, see [.env.example](.env.example) and the [configuration guide](docs/CONFIGURATION.md). The capsule shows up to 14 characters of the task.
 
 ## Project layout
 
@@ -59,7 +59,7 @@ Open 节律 for session lengths and reminders. For launch defaults, see [.env.ex
 
 ## Tests
 
-Run `./scripts/run_tests.sh` for the 30 unit, integration and end-to-end tests. See [test coverage](docs/TESTING.md) and [build notes](docs/SETUP.md).
+Run `./scripts/run_tests.sh` for the 35 unit, integration and end-to-end tests. See [test coverage](docs/TESTING.md) and [build notes](docs/SETUP.md).
 
 ## Changelog
 

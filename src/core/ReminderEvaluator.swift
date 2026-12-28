@@ -64,25 +64,13 @@ public enum ReminderEvaluator {
         let curr = input.states.current.phase
 
         if prev == .focusing && curr == .overtime {
-            return ReminderEvent(
-                kind: .focusTargetReached,
-                title: "本轮专注已满额",
-                body: "已顺滑转入心流顺延计时；手头推演告一段落时，点「收尾休息」即可。"
-            )
+            return .overtime
         }
         if prev == .focusing && curr.isBreakPhase {
-            return ReminderEvent(
-                kind: .focusTargetReached,
-                title: "这一程专注走完了",
-                body: "起身喝口水、看看远处，让思绪舒展一会儿吧。"
-            )
+            return .focusCompleted
         }
         if prev.isBreakPhase && curr == .breakEnded {
-            return ReminderEvent(
-                kind: .breakFinished,
-                title: "休息时间结束",
-                body: "气息已平复，准备好时随时接上刚才的思绪。"
-            )
+            return .breakFinished
         }
         return nil
     }
@@ -103,10 +91,7 @@ public enum ReminderEvaluator {
         guard currentStep > state.lastMindfulChimeStep else { return nil }
 
         state.lastMindfulChimeStep = currentStep
-        let bodyText = state.intentText.isEmpty
-            ? "仍在专注节律中，保持平稳呼吸。"
-            : "仍在「\(state.intentText)」的专注场中。"
-        return ReminderEvent(kind: .mindfulChime, title: "专注觉察轻叩", body: bodyText)
+        return .mindfulChime(intent: state.intentText)
     }
 
     private static func detectIdleReminderEvent(
@@ -120,19 +105,11 @@ public enum ReminderEvaluator {
         let threshold = config.idleReminderThresholdSeconds
         if state.phase == .paused, let pausedAt = state.pauseStartedAt, (now - pausedAt) >= threshold {
             state.hasSentIdleReminderInCurrentWait = true
-            return ReminderEvent(
-                kind: .pausedTooLong,
-                title: "专注仍在暂停中",
-                body: "已暂停一阵子了，要继续刚才的节奏，还是先重置歇息？"
-            )
+            return .pausedTooLong
         }
         if state.phase == .breakEnded, let endedAt = state.breakEndedAt, (now - endedAt) >= threshold {
             state.hasSentIdleReminderInCurrentWait = true
-            return ReminderEvent(
-                kind: .breakIdleTooLong,
-                title: "休息已结束一阵子",
-                body: "要开启下一轮专注，还是今天先收工休息？"
-            )
+            return .breakIdleTooLong
         }
         return nil
     }

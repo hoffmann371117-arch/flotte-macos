@@ -9,7 +9,7 @@ flowchart TD
     App["Flotte (src/app 装配入口)"]
     UI["FlotteUI (src/ui 主界面 / M1 置顶浮窗 / M3 菜单栏)"]
     Services["FlotteServices (src/services 会话与提醒用例编排)"]
-    Adapters["FlotteAdapters (src/adapters 时钟 / 存储 / 通知 / 器物音效 / 日志)"]
+    Adapters["FlotteAdapters (src/adapters 时钟 / 存储 / 语言偏好 / 通知 / 器物音效 / 日志)"]
     Core["FlotteCore (src/core 状态机 / 胶囊色阶 / 三维提醒判定 / 跨日统计)"]
     Utils["FlotteUtils (src/utils 时间格式化 / 输入校验与 sanitize)"]
     Types["FlotteTypes (src/types 值类型 / 常量 / 业务错误 / 端口协议)"]
@@ -38,3 +38,4 @@ flowchart TD
    - 捕获层（`FlotteAdapters`）：捕获文件读写、音频与通知异常并记录结构化日志；
    - 转换层（`FlotteServices`）：转换为携带 `code`、`message`、`context` 的 `FocusDomainError`；
    - 展示层（`FlotteUI`）：呈现温和友好的提示，不暴露系统底层堆栈。
+4. **语言切换**　装配层把同一个语言偏好适配器通过 `ServicePorts.LanguagePort` 注入视图模型和通知适配器。核心层仅判断提醒场景。界面与系统通知通过 `ReminderEvent.localized(in:)` 在展示时选择语言。
